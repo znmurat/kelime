@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dilingoo</title>
+<meta name="claude:search" content="Türkçe konuşanlar için İngilizce kelime öğrenme uygulaması. A1'den C1'e üç seviyede 20 kelime öğrenilir, çoktan seçmeli testle sınanır ve yanlışlar tekrar edilir.">
+<style>
+:root{color-scheme:light;--bg:#eef2f8;--card:#fff;--ink:#17213d;--soft:#566079;--line:#cdd5e5;--act:#2743a6;--on:#fff;--mark:#ffe36e;--ok:#d5f2dd;--no:#fbdada;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#101729;--card:#19223a;--ink:#eef1fa;--soft:#a9b3cc;--line:#34405f;--act:#9db1ff;--on:#101729;--mark:#665613;--ok:#1e4d30;--no:#632a31}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#101729;--card:#19223a;--ink:#eef1fa;--soft:#a9b3cc;--line:#34405f;--act:#9db1ff;--on:#101729;--mark:#665613;--ok:#1e4d30;--no:#632a31}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Nunito Sans",system-ui,sans-serif}
+main{max-width:34rem;margin:0 auto;padding:24px 16px}
+h1,h2,.w{font-family:Literata,Georgia,serif;line-height:1.2}
+.w{font-size:2.3rem;margin:0;overflow-wrap:anywhere}
+.tr{display:inline;background:linear-gradient(transparent 55%,var(--mark) 55%);font-size:1.35rem;font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin:14px 0}
+.soft{color:var(--soft)}
+button{display:block;width:100%;font:700 1rem "Nunito Sans",system-ui,sans-serif;padding:14px 16px;margin-top:10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);text-align:left;cursor:pointer}
+button.main{background:var(--act);border-color:var(--act);color:var(--on);text-align:center}
+button:disabled{cursor:default}
+button.ok{background:var(--ok);border-color:var(--ink)}
+button.no{background:var(--no)}
+button:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+.pic{display:flex;justify-content:center;align-items:center;min-height:104px;margin-bottom:14px;border-radius:12px;background:var(--bg);font-size:clamp(2.6rem,13vw,3.6rem);gap:.1em;white-space:nowrap}
+button{min-height:54px;font-size:1.06rem;touch-action:manipulation}
+textarea{width:100%;min-height:9rem;font:16px monospace;padding:10px;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:10px}
+select{width:100%;min-height:48px;font-size:1rem;margin-bottom:10px}
+.card{overflow-wrap:anywhere}
+progress{width:100%;height:8px;accent-color:var(--act)}
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+<script>
+const RAW={
+A1:`apple|elma|I eat an apple every day.|Her gün bir elma yerim.
+water|su|Can I have some water?|Biraz su alabilir miyim?
+house|ev|Our house is small.|Evimiz küçük.
+book|kitap|This book is new.|Bu kitap yeni.
+school|okul|The school is near here.|Okul buraya yakın.
+friend|arkadaş|Ali is my best friend.|Ali en iyi arkadaşımdır.
+family|aile|I love my family.|Ailemi seviyorum.
+bread|ekmek|We need fresh bread.|Taze ekmeğe ihtiyacımız var.
+window|pencere|Please open the window.|Lütfen pencereyi aç.
+chair|sandalye|The cat is on the chair.|Kedi sandalyenin üstünde.
+morning|sabah|I run in the morning.|Sabahları koşarım.
+night|gece|The city is quiet at night.|Şehir geceleri sessizdir.
+happy|mutlu|She is very happy today.|O bugün çok mutlu.
+cold|soğuk|The tea is cold.|Çay soğuk.
+big|büyük|They have a big dog.|Büyük bir köpekleri var.
+cheap|ucuz|This bag is cheap.|Bu çanta ucuz.
+buy|satın almak|I want to buy a ticket.|Bir bilet satın almak istiyorum.
+sleep|uyumak|Babies sleep a lot.|Bebekler çok uyur.
+read|okumak|I read before bed.|Yatmadan önce okurum.
+write|yazmak|Write your name here.|Adını buraya yaz.
+walk|yürümek|We walk to work.|İşe yürüyerek gideriz.
+drink|içmek|I drink coffee at work.|İşte kahve içerim.
+mother|anne|My mother is a nurse.|Annem hemşiredir.
+street|sokak|He lives on this street.|O bu sokakta oturuyor.
+weather|hava durumu|The weather is nice today.|Bugün hava güzel.
+money|para|I have no money with me.|Yanımda para yok.`,
+B:`journey|yolculuk|The journey took six hours.|Yolculuk altı saat sürdü.
+improve|geliştirmek|I want to improve my English.|İngilizcemi geliştirmek istiyorum.
+decide|karar vermek|We must decide today.|Bugün karar vermeliyiz.
+borrow|ödünç almak|May I borrow your pen?|Kalemini ödünç alabilir miyim?
+lend|ödünç vermek|She can lend you a book.|O sana bir kitap ödünç verebilir.
+advice|tavsiye|He gave me good advice.|Bana iyi bir tavsiye verdi.
+crowded|kalabalık|The bus was crowded.|Otobüs kalabalıktı.
+avoid|kaçınmak|Try to avoid sugar.|Şekerden kaçınmaya çalış.
+achieve|başarmak|You can achieve your goals.|Hedeflerini başarabilirsin.
+environment|çevre|We should protect the environment.|Çevreyi korumalıyız.
+customer|müşteri|The customer asked a question.|Müşteri bir soru sordu.
+experience|deneyim|She has a lot of experience.|Onun çok deneyimi var.
+recommend|önermek|Can you recommend a hotel?|Bir otel önerebilir misin?
+delay|gecikme|There was a long delay.|Uzun bir gecikme oldu.
+health|sağlık|Sport is good for your health.|Spor sağlığın için iyidir.
+dangerous|tehlikeli|This road is dangerous.|Bu yol tehlikelidir.
+invite|davet etmek|They will invite us to dinner.|Bizi akşam yemeğine davet edecekler.
+explain|açıklamak|Please explain this rule.|Lütfen bu kuralı açıkla.
+prefer|tercih etmek|I prefer tea to coffee.|Çayı kahveye tercih ederim.
+suddenly|aniden|Suddenly, the lights went out.|Aniden ışıklar söndü.
+receipt|fiş|Keep your receipt.|Fişini sakla.
+neighbour|komşu|Our neighbour is very kind.|Komşumuz çok nazik.
+opportunity|fırsat|This job is a great opportunity.|Bu iş harika bir fırsat.
+increase|artırmak|They plan to increase prices.|Fiyatları artırmayı planlıyorlar.
+reliable|güvenilir|He is a reliable worker.|O güvenilir bir çalışandır.
+confused|kafası karışmış|I am confused about the plan.|Plan konusunda kafam karışık.`,
+C:`reluctant|isteksiz|He was reluctant to leave.|Ayrılmaya isteksizdi.
+thorough|kapsamlı|We did a thorough search.|Kapsamlı bir arama yaptık.
+inevitable|kaçınılmaz|Change is inevitable.|Değişim kaçınılmazdır.
+acknowledge|kabul etmek|She did not acknowledge the mistake.|Hatayı kabul etmedi.
+enhance|zenginleştirmek|Music can enhance the mood.|Müzik ortamı zenginleştirebilir.
+scarce|kıt|Water is scarce in the desert.|Çölde su kıttır.
+undermine|zayıflatmak|Lies undermine trust.|Yalanlar güveni zayıflatır.
+comprise|oluşmak|The exam will comprise two parts.|Sınav iki bölümden oluşacak.
+feasible|uygulanabilir|Is the plan feasible?|Plan uygulanabilir mi?
+mitigate|hafifletmek|Trees help mitigate the heat.|Ağaçlar sıcağı hafifletmeye yardımcı olur.
+ambiguous|belirsiz|His answer was ambiguous.|Cevabı belirsizdi.
+resilient|dayanıklı|Children are often resilient.|Çocuklar çoğu zaman dayanıklıdır.
+allocate|tahsis etmek|We will allocate more funds.|Daha fazla kaynak tahsis edeceğiz.
+compelling|ikna edici|She made a compelling argument.|İkna edici bir sav ortaya koydu.
+deteriorate|kötüleşmek|His health began to deteriorate.|Sağlığı kötüleşmeye başladı.
+prevalent|yaygın|This problem is prevalent in cities.|Bu sorun şehirlerde yaygındır.
+meticulous|titiz|She keeps meticulous records.|Titiz kayıtlar tutar.
+overlook|gözden kaçırmak|It is easy to overlook details.|Ayrıntıları gözden kaçırmak kolaydır.
+sustain|sürdürmek|They cannot sustain this pace.|Bu tempoyu sürdüremezler.
+notion|kavram|I reject the notion of luck.|Şans kavramını reddediyorum.
+tentative|geçici|We set a tentative date.|Geçici bir tarih belirledik.
+foster|teşvik etmek|Games foster teamwork.|Oyunlar takım çalışmasını teşvik eder.
+drawback|dezavantaj|The main drawback is the cost.|Başlıca dezavantaj maliyettir.
+convey|iletmek|Colours can convey emotion.|Renkler duygu iletebilir.
+profound|derin|The film had a profound effect.|Filmin derin bir etkisi oldu.
+endeavour|çaba|Science is a human endeavour.|Bilim insani bir çabadır.`};
+const PICS=`apple|🍎|Kırmızı, yuvarlak bir meyve
+water|💧🥛|Bir damla ve bir bardak
+house|🏡|Bahçeli, çatılı bir yapı
+book|📖|Açık duran sayfalar
+school|🏫🎒|Bir bina ve sırt çantası
+friend|🧑‍🤝‍🧑|El ele iki kişi
+family|👨‍👩‍👧|İki yetişkin ve bir çocuk
+bread|🌾🍞|Başak ve fırından çıkmış somun
+window|🪟|Camlı bir çerçeve
+chair|🪑|Oturulacak bir eşya
+morning|🌅⏰|Doğan güneş ve çalar saat
+night|🌙✨|Ay ve yıldızlar
+happy|😄🎈|Gülen yüz ve balon
+cold|🥶❄️|Titreyen yüz ve kar tanesi
+big|🐘|Kocaman bir fil
+cheap|🏷️🪙⬇️|Etiket, bozuk para ve aşağı ok
+buy|🛒💳|Alışveriş arabası ve ödeme kartı
+sleep|😴🛏️|Gözleri kapalı yüz ve yatak
+read|👀📖|Sayfalara bakan gözler
+write|✍️📝|Kalem tutan el ve kâğıt
+walk|🚶👣|Adım atan kişi ve ayak izleri
+drink|👄🥤|Ağız ve pipetli bardak
+mother|👩‍🍼|Bebeğini besleyen kadın
+street|🏘️🛣️|Evler ve aradan geçen yol
+weather|🌤️🌧️|Güneş, bulut ve yağmur
+money|💵🪙|Banknot ve madeni yuvarlak
+journey|🧳🗺️🚆|Bavul, harita ve tren
+improve|🌱📈|Filiz ve yükselen çizgi
+decide|🤔🔀|Düşünen yüz ve ayrılan oklar
+borrow|🙏📕⬅️|Rica eden eller ve kendine doğru gelen kitap
+lend|🤲📕➡️|Kitabı başkasına uzatan eller
+advice|🧓💬💡|Konuşan yaşlı kişi ve ampul
+crowded|🚌👥👥|Otobüs ve çok sayıda insan
+avoid|🙅🍭|Şekere hayır diyen kişi
+achieve|🧗🏆|Tırmanan kişi ve kupa
+environment|🌍🌳♻️|Dünya, ağaç ve geri dönüşüm işareti
+customer|🛍️🧍🏪|Dükkân önünde poşetli kişi
+experience|👩‍🔧🗓️|Usta ve geçen yılları gösteren takvim
+recommend|👉⭐🏨|Yıldızlı bir oteli gösteren el
+delay|✈️⏳|Uçak ve kum saati
+health|🩺❤️|Stetoskop ve kalp
+dangerous|⚠️🐍|Uyarı işareti ve yılan
+invite|💌🎉|Zarf ve parti süsü
+explain|👩‍🏫💬|Konuşarak anlatan öğretmen
+prefer|☕👎🍵👍|İki içecekten biri seçiliyor
+suddenly|⚡😲|Şimşek ve şaşıran yüz
+receipt|🛒🧾|Alışveriş sonrası uzun kâğıt
+neighbour|🏠👋🏠|Yan yana evler ve selam
+opportunity|🚪✨|Parıltılı açık yol kapısı
+increase|💰📈|Para kesesi ve yükselen çizgi
+reliable|🤝🛡️|El sıkışma ve kalkan
+confused|😵‍💫❓|Başı dönen yüz ve soru işareti
+reluctant|😒🚶🚪|Somurtarak kapıya giden kişi
+thorough|🔍📋✅|Büyüteç ve işaretli liste
+inevitable|⏳🍂|Akan kum saati ve dökülen yapraklar
+acknowledge|🙋✅|El kaldıran kişi ve onay işareti
+enhance|🖼️✨|Parıltılar eklenen bir resim
+scarce|🏜️💧|Çölde tek bir damla
+undermine|🧱⛏️|Duvarın dibini kazan kazma
+comprise|🧩🧩|Bir bütünün parçaları
+feasible|📐🏗️✅|Plan, inşaat ve onay işareti
+mitigate|🔥🌳⬇️|Sıcağı azaltan ağaç
+ambiguous|🌫️🤷|Sis ve omuz silken kişi
+resilient|🌵💪|Zor koşulda ayakta kalan kaktüs
+allocate|💰➡️📦📦|Kaynak kutulara paylaştırılıyor
+compelling|🗣️💡👍|Konuşan kişi, fikir ve beğeni
+deteriorate|🥀📉|Solan çiçek ve düşen çizgi
+prevalent|📍🌍📍|Dünyanın her yanında işaretler
+meticulous|🧐📏|Dikkatle ölçüm yapan yüz
+overlook|🙈📄|Gözünü kapatıp kâğıdı geçen maymun
+sustain|🚴🔁|Durmadan pedal çeviren kişi
+notion|💭|Düşünce balonu
+tentative|📅✏️❓|Takvim, kurşun kalem ve soru işareti
+foster|🤲🌱|Filizi koruyan eller
+drawback|👎💸|Aşağı parmak ve uçan para
+convey|🎨➡️❤️|Renklerden kalbe giden ok
+profound|🌊🤿|Denizin dibine dalış
+endeavour|🔬🧗|Araştırma aracı ve tırmanan kişi`;
+const EXTRA={
+A1:`door|kapı|Close the door.|Kapıyı kapat.|🚪|Menteşeli bir giriş
+car|araba|My car is red.|Arabam kırmızı.|🚗|Dört tekerlekli taşıt
+sun|güneş|The sun is bright.|Güneş parlak.|☀️|Gökte parlayan yuvarlak
+fish|balık|We eat fish on Friday.|Cuma günü balık yeriz.|🐟|Yüzen bir hayvan
+milk|süt|The baby drinks milk.|Bebek süt içiyor.|🐄🥛|İnek ve dolu bardak
+tree|ağaç|There is a tall tree.|Uzun bir ağaç var.|🌳|Gövdeli, yapraklı bir bitki
+bird|kuş|A bird is singing.|Bir kuş ötüyor.|🐦|Kanatlı küçük hayvan
+egg|yumurta|I had an egg for breakfast.|Kahvaltıda yumurta yedim.|🐔🥚|Tavuk ve oval yiyecek
+shoe|ayakkabı|I lost one shoe.|Bir ayakkabımı kaybettim.|👟|Ayağa giyilen eşya
+key|anahtar|Where is my key?|Anahtarım nerede?|🔑|Kilit açan küçük araç
+rain|yağmur|I like the rain.|Yağmuru severim.|🌧️|Bulut ve düşen damlalar
+run|koşmak|Dogs run fast.|Köpekler hızlı koşar.|🏃💨|Hızla ilerleyen kişi
+sing|şarkı söylemek|They sing together.|Birlikte şarkı söylerler.|🎤🎶|Mikrofon ve notalar
+hot|sıcak|The soup is hot.|Çorba sıcak.|🔥🍲|Ateş ve tüten tencere`,
+B:`luggage|bagaj|Our luggage is heavy.|Bagajımız ağır.|🧳🧳|Yan yana bavullar
+protect|korumak|Helmets protect your head.|Kasklar başını korur.|⛑️🛡️|Kask ve kalkan
+celebrate|kutlamak|We celebrate birthdays.|Doğum günlerini kutlarız.|🥳🎂|Eğlenen yüz ve pasta
+forget|unutmak|Don't forget your keys.|Anahtarlarını unutma.|🤦🔑|Alnına vuran kişi ve anahtar
+repair|tamir etmek|He can repair bikes.|Bisiklet tamir edebilir.|🔧🚲|İngiliz anahtarı ve bisiklet
+save|biriktirmek|I save money every month.|Her ay para biriktiririm.|🐖🪙|Kumbara domuzu ve bozuk para
+queue|kuyruk|There is a long queue.|Uzun bir kuyruk var.|🧍🧍🧍|Arka arkaya bekleyen kişiler
+noisy|gürültülü|The street is noisy.|Sokak gürültülü.|📢🙉|Hoparlör ve kulaklarını kapatan maymun
+surprise|sürpriz|The party was a surprise.|Parti bir sürprizdi.|🎁😲|Paket ve şaşıran yüz
+compare|karşılaştırmak|Compare the two prices.|İki fiyatı karşılaştır.|🍎⚖️🍐|Terazide iki meyve
+goal|hedef|My goal is to pass.|Hedefim geçmek.|🎯|Okun saplandığı tahta
+traffic|trafik|The traffic is terrible.|Trafik berbat.|🚗🚕🚙🚦|Sıkışık araçlar ve ışık
+exercise|egzersiz|Daily exercise helps.|Günlük egzersiz faydalıdır.|🏋️🤸|Ağırlık kaldıran ve takla atan kişi
+choose|seçmek|Choose one colour.|Bir renk seç.|👆🔴🟢🔵|Renklerden birini gösteren el`,
+C:`abundant|bol|Fruit is abundant here.|Burada meyve boldur.|🍎🍐🍇🍊|Yığınla meyve
+hinder|engellemek|Snow may hinder traffic.|Kar trafiği engelleyebilir.|🚧🚶|Bariyer önünde kişi
+diligent|çalışkan|She is a diligent student.|O çalışkan bir öğrenci.|🐝📚|Arı ve kitaplar
+obsolete|modası geçmiş|This device is obsolete.|Bu cihazın modası geçmiş.|📼📠|Video kaseti ve faks
+vulnerable|savunmasız|Babies are vulnerable.|Bebekler savunmasızdır.|🐣🌩️|Fırtınada yavru civciv
+collaborate|iş birliği yapmak|The teams collaborate well.|Ekipler iyi iş birliği yapar.|👥🤝🧩|El sıkışan ekip ve parça
+fluctuate|dalgalanmak|Prices fluctuate daily.|Fiyatlar her gün dalgalanır.|📈📉|İnip çıkan çizgiler
+candid|açık sözlü|He gave a candid answer.|Açık sözlü bir cevap verdi.|🗣️💯|İçinden geleni söyleyen kişi
+reconcile|uzlaştırmak|She tried to reconcile them.|Onları uzlaştırmaya çalıştı.|😠🤝😊|Arada el sıkışma
+subtle|belli belirsiz|There is a subtle difference.|Belli belirsiz bir fark var.|🔎⚪|Büyüteçle bakılan soluk nokta
+advocate|savunmak|They advocate free education.|Ücretsiz eğitimi savunuyorlar.|📣✊|Megafon ve havaya kalkan yumruk
+bewilder|şaşkına çevirmek|The rules bewilder visitors.|Kurallar ziyaretçileri şaşkına çevirir.|🌀😵|Girdap ve sersemlemiş yüz
+frugal|tutumlu|He lives a frugal life.|Tutumlu bir hayat sürüyor.|🪙🫙|Kavanoza atılan bozuk para
+perseverance|azim|Success needs perseverance.|Başarı azim ister.|🐢⛰️|Dağa tırmanan kaplumbağa`};
+const P=Object.fromEntries(PICS.split('\n').map(l=>{const[en,icon,alt]=l.split('|');return[en,[icon,alt]]}));
+const pic=w=>`<div class="pic" role="img" aria-label="${w.alt}">${w.icon}</div>`;
+const LEVELS=[['A1','Kolay — A1','A1'],['B','Orta — A2–B1','A2–B1'],['C','Zor — B2–C1','B2–C1']];
+const app=document.getElementById('app');
+let broken=false;
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){broken=true;return{}}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){broken=true}};
+const db=load('kd-progress'),custom=load('kd-words');
+let level,round,queue,i,wrong,right,retry;
+const mix=a=>{a=[...a];for(let k=a.length-1;k>0;k--){const j=Math.random()*(k+1)|0;[a[k],a[j]]=[a[j],a[k]]}return a};
+const parse=l=>{const[en,tr,ex,exTr,icon,alt]=l.split('|').map(s=>(s||'').trim());return{en,tr,ex,exTr,icon:icon||P[en]?.[0]||'📘',alt:alt||P[en]?.[1]||'İpucu görseli'}};
+const words=k=>[...RAW[k].split('\n'),...EXTRA[k].split('\n'),...(custom[k]||[])].map(parse);
+function show(html){app.innerHTML=html;window.scrollTo(0,0)}
+function btn(text,fn,cls='main'){const b=document.createElement('button');b.textContent=text;b.className=cls;b.onclick=fn;app.append(b);return b}
+const bar=(label,n,max)=>`<p><b>${label} ${n}/${max}</b> <span class="soft">${level[2]}${retry?', tekrar testi':''}</span></p><progress value="${n}" max="${max}" aria-label="İlerleme"></progress>`;
+const example=w=>`<p lang="en">${w.ex}</p><p class="soft">${w.exTr}</p>`;
+let ticket=0,note='';const pending={};
+const sampler=window.claude&&window.claude.use?window.claude.use('sample').catch(()=>null):Promise.resolve(null);
+function home(){retry=false;show('<h1>Dilingoo</h1><p>Seviyeni seç. 20 İngilizce kelime çalış, sonra kendini sına.</p>'+(broken?'<p role="alert">Bu tarayıcıda ilerleme kaydedilemiyor.</p>':''));
+ LEVELS.forEach(l=>{const n=words(l[0]).filter(w=>db[l[0]+':'+w.en]).length;btn(`${l[1]} (${n} kelime soruldu)`,()=>start(l),'')})}
+const split=k=>{const all=mix(words(k)),rec=w=>db[k+':'+w.en];return{fresh:all.filter(w=>!rec(w)),old:all.filter(rec).sort((a,b)=>rec(a).ok-rec(b).ok||rec(a).t-rec(b).t)}};
+async function generate(l,count){const sample=await sampler;if(!sample)throw new Error('yok');const k=l[0],have=words(k);
+ const{text}=await sample(`Türkçe konuşanlar için CEFR ${l[2]} düzeyinde ${count} yeni İngilizce kelime üret. C2 kelime kullanma. Şunlar olmasın: ${have.map(w=>w.en).join(', ')}.
+Yalnızca satırlar yaz, her satır tam olarak: ingilizce|türkçe anlamı|kısa İngilizce örnek cümle|cümlenin Türkçesi|anlamı çağrıştıran 1-3 emoji|emojileri anlatan, Türkçe anlamı içermeyen kısa açıklama
+Anlamlar doğru, birbirinden farklı ve çocuklara uygun olsun.`,{modelTier:'default',cache:false});
+ const en=new Set(have.map(w=>w.en.toLowerCase())),tr=new Set(have.map(w=>w.tr.toLocaleLowerCase('tr')));let added=0;
+ text.split('\n').forEach(line=>{const f=line.replace(/[<>"&]/g,'').split('|').map(x=>x.trim());
+  if(f.length!==6||f.some(x=>!x)||!/^[a-z][a-z' -]*$/i.test(f[0]))return;
+  const a=f[0].toLowerCase(),b=f[1].toLocaleLowerCase('tr');if(en.has(a)||tr.has(b))return;
+  if(f[5].toLocaleLowerCase('tr').includes(b))f[5]='İpucu görseli';
+  en.add(a);tr.add(b);(custom[k]||(custom[k]=[])).push(f.join('|'));added++});
+ if(!added)throw new Error('boş');save('kd-words',custom)}
+async function start(l){level=l;retry=false;const k=l[0],job=++ticket,{fresh,old}=split(k),need=20-Math.min(4,old.length);
+ if(fresh.length<need&&window.claude){show('<h1>Yeni kelimeler hazırlanıyor…</h1><p role="status">Bu bir dakika kadar sürebilir. İzin istenirse onayla.</p>');
+  btn('Beklemeden geçmiş sorularla başla',()=>{++ticket;begin()});btn('Ana sayfa',()=>{++ticket;home()},'');
+  pending[k]=pending[k]||generate(l,Math.min(20,need-fresh.length+4)).finally(()=>delete pending[k]);
+  try{await pending[k]}catch(e){}
+  if(job!==ticket)return}
+ begin()}
+function begin(){const{fresh,old}=split(level[0]),need=20-Math.min(4,old.length),n=Math.min(fresh.length,need);
+ note=n<need?'Bu seviyedeki yeni kelimeler azaldı. Bu testte daha fazla geçmiş kelime var.':'';
+ round=mix([...fresh.slice(0,n),...old.slice(0,20-n)]);i=0;learn()}
+function learn(){const w=round[i];show(`${bar('Kelime',i+1,round.length)}<div class="card">${pic(w)}<h2 class="w" lang="en">${w.en}</h2><p class="tr">${w.tr}</p>${example(w)}</div>`);
+ if(note){const p=document.createElement('p');p.className='soft';p.textContent=note;app.append(p)}
+ btn('Öğrendim, devam et',()=>{++i<round.length?learn():quiz(round)});btn('Ana sayfa',home,'')}
+function quiz(list){queue=mix(list);i=0;right=0;wrong=[];ask()}
+function ask(){const w=queue[i],toTr=Math.random()<.5,key=toTr?'tr':'en';
+ const opts=mix([w,...mix(words(level[0]).filter(x=>x.en!==w.en)).slice(0,3)]);
+ show(`${bar('Soru',i+1,queue.length)}<div class="card">${pic(w)}<p class="soft">${toTr?'Bu kelimenin Türkçe anlamı nedir?':'Bu anlama gelen İngilizce kelime hangisi?'}</p><h2 class="w" lang="${toTr?'en':'tr'}">${toTr?w.en:w.tr}</h2></div>`);
+ const buttons=opts.map(o=>btn(o[key],e=>answer(o),''));
+ const back=btn('Ana sayfa',home,'');
+ function answer(o){const ok=o===opts.find(x=>x.en===w.en);ok?right++:wrong.push(w);back.remove();
+  const id=level[0]+':'+w.en;db[id]={n:(db[id]?.n||0)+1,ok,ans:o[key],t:Date.now()};save('kd-progress',db);
+  buttons.forEach((b,k)=>{b.disabled=true;if(opts[k].en===w.en){b.className='ok';b.textContent='✓ '+b.textContent}else if(opts[k]===o){b.className='no';b.textContent='✗ '+b.textContent}});
+  const p=document.createElement('p');p.textContent=ok?'Doğru!':`Yanlış. Doğru cevap: ${w[key]}`;app.append(p);
+  btn(i+1<queue.length?'Sonraki soru':'Sonuçları gör',()=>{++i<queue.length?ask():result()}).scrollIntoView({block:'nearest'})}}
+function result(){show(`<h1>Sonuç</h1><p class="tr">Doğru: ${right}, tekrar edilecek: ${wrong.length}</p><p>Harika gidiyorsun, devam! 💪</p>`+(wrong.length?'<h2>Bu kelimelere tekrar bakalım</h2>'+wrong.map(w=>`<div class="card"><h2 lang="en">${w.en}</h2><b>${w.tr}</b>${example(w)}</div>`).join(''):'<p>Hepsini doğru bildin. Tebrikler!</p>'));
+ if(wrong.length){const list=[...wrong];btn('Yanlış kelimeleri tekrar et',()=>{retry=true;quiz(list)})}
+ btn('Yeni teste başla',()=>start(level),wrong.length?'':'main');btn('Seviye değiştir',home,'')}
+home();
+</script>
+<script src="gramer.js"></script>
+<script src="tema.js"></script>
+<script src="test.js"></script>
+<script src="prof.js"></script>
+<script src="stil.js"></script>
+<script src="aslan.js"></script>
+<script src="modlar.js"></script>
+<script src="mulakat.js"></script>
+<script src="kart.js"></script>
+<script src="ders.js"></script>
+<script src="turist.js"></script>
+<script src="karsilama.js"></script>
+<script src="cevap.js"></script>
+<script src="kelime.js"></script>
+<script src="quiz.js"></script>
+</body>
+</html>

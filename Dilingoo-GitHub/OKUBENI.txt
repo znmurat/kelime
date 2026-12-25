@@ -1,0 +1,3 @@
+Dilingoo
+Bu klasorun ICINDEKILERI bos bir GitHub deposunun en ustune yukleyin.
+Actions > APK Derle > Run workflow > Artifacts > Dilingoo-apk
